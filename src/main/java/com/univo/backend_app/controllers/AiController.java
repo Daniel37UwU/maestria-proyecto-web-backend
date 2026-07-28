@@ -17,16 +17,22 @@ public class AiController {
         this.iaService = iaService;
     }
 
-    @GetMapping("/consulta")
-    public Map<String, String> preguntarIa(@RequestParam String pregunta) {
+    @PostMapping ("/consulta")
+    public Map<String, String> preguntarIa(@RequestBody Map<String, String> payload) {
+        // Extraemos el texto del JSON usando la clave "pregunta"
+        String pregunta = payload.get("pregunta");
+
         String respuesta = iaService.generarRespuestaSimple(pregunta);
 
         return Map.of("respuesta", respuesta);
     }
 
     // Inventario describir
-    @GetMapping("/clasificar-producto")
-    public Map<String, String> clasificarProducto(@RequestParam String descripcion) {
+    @PostMapping ("/clasificar-producto")
+    public Map<String, String> clasificarProducto(@RequestBody Map<String, String> payload) {
+        // Extraemos el texto del JSON usando la clave "descripcion"
+        String descripcion = payload.get("descripcion");
+
         String respuesta = iaService.analizarDatosSaaS(descripcion);
         return Map.of("analisis", respuesta);
     }
