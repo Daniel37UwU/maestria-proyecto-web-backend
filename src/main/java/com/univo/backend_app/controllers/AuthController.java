@@ -3,9 +3,9 @@ package com.univo.backend_app.controllers;
 import com.univo.backend_app.models.UserDTO;
 import com.univo.backend_app.repositories.UserRepository;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.security.Key;
@@ -17,12 +17,16 @@ import java.util.Optional;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
-    // Llave secreta para firmar el token
-    private final Key secretKey = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    @Value("${JWT_SECRET_KEY}")
+    private String secretString;
 
     // Conexión automática con el Repositorio de la Base de Datos
     @Autowired
     private UserRepository userRepository;
+
+    private Key getJWTKey() {
+        return Keys.hmacShaKeyFor(secretString.getBytes());
+    }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> credenciales) {
@@ -40,11 +44,11 @@ public class AuthController {
 
             // Si son correctas, construimos el Pasaporte (JWT)
             String token = Jwts.builder()
-                    .setSubject(emailRecibido) // A quién le pertenece
+                    .setSubject(usuarioReal.getEmail()) // A quién le pertenece
                     .claim("rol", "ADMIN") // Qué permisos tiene
                     .setIssuedAt(new Date()) // Fecha de creación
                     .setExpiration(new Date(System.currentTimeMillis() + 86400000)) // Caduca en 1 día
-                    .signWith(secretKey) // Lo firmamos
+                    .signWith(getJWTKey()) // Llave dinámica basada en la variable de entorno
                     .compact();
 
             // Devolvemos el token con un código HTTP 200 (OK)

@@ -14,16 +14,27 @@ public class ProductoDTO {
     private int stockActual;
     private int stockMinimo;
     private String categoria;
+    private double precioVenta;
+    private double costoAdquisicion;
+    private int unidadesVendidas;
+
+    // Agregamos el Estado mapeado como String en la BD
+    @Enumerated(EnumType.STRING)
+    private EstadoProducto estado = EstadoProducto.ACTIVO; // Por defecto nace ACTIVO
 
     // Constructor vacío (Obligatorio para que Spring Boot deserialice el JSON)
     public ProductoDTO() {}
 
     // Constructor con parámetros
-    public ProductoDTO(String nombre, int stockActual, int stockMinimo, String categoria) {
+    public ProductoDTO(String nombre, int stockActual, int stockMinimo, String categoria, double precioVenta, double costoAdquisicion, int unidadesVendidas, EstadoProducto estado) {
         this.nombre = nombre;
         this.stockActual = stockActual;
         this.stockMinimo = stockMinimo;
         this.categoria = categoria;
+        this.precioVenta = precioVenta;
+        this.costoAdquisicion = costoAdquisicion;
+        this.unidadesVendidas = unidadesVendidas;
+        this.estado = (estado != null) ? estado : EstadoProducto.ACTIVO;
     }
 
     // Getters y Setters
@@ -41,4 +52,16 @@ public class ProductoDTO {
 
     public String getCategoria() { return categoria; }
     public void setCategoria(String categoria) { this.categoria = categoria; }
+
+    public double getPrecioVenta() { return precioVenta; }
+    public void setPrecioVenta(double precioVenta) { this.precioVenta = precioVenta; }
+
+    public double getCostoAdquisicion() { return costoAdquisicion; }
+    public void setCostoAdquisicion(double costoAdquisicion) { this.costoAdquisicion = costoAdquisicion; }
+
+    public int getUnidadesVendidas() { return unidadesVendidas; }
+    public void setUnidadesVendidas(int unidadesVendidas) { this.unidadesVendidas = unidadesVendidas; }
+
+    public EstadoProducto getEstado() { return estado; }
+    public void setEstado(EstadoProducto estado) { this.estado = estado; }
 }
